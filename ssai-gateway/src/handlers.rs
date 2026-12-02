@@ -144,8 +144,8 @@ async fn manifest_with_ads(
 
     let ad_url = rules::join_url(&config.ad_service_url, "/");
     let insert = Request::post(&ad_url)
-        .header("pet", pet.as_str())
-        .header("pos", config.insert_ad_position)
+        .header("X-PET", pet.as_str())
+        .header("X-POS", config.insert_ad_position)
         .body(FullBody::new(original.body.clone()))
         .expect("valid ad service request");
 
