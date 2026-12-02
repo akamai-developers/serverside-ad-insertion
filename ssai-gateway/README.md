@@ -27,14 +27,12 @@ so browsers can revalidate cached segments (`304`). Paths ending in `/` get
 
 The ad service has `cat` and `dog` ads. In the gateway this is the `Pet` enum
 (`src/rules.rs`), with `Pet::Cat` as the default. The gateway always tells the ad
-service which pet to use, picking the first valid value (case-insensitive) of:
+service which pet to use: the value of the request's `X-Pet` header
+(case-insensitive), or the `default_pet` variable if the header is missing or
+unknown (say `X-Pet: hamster`). If `default_pet` isn't valid either, it's `cat`.
 
-1. the request's `pet` header
-2. the `?pet=` query parameter on the manifest URL
-3. the `default_pet` variable
-
-Missing or unknown values (say `?pet=hamster`) are skipped. If nothing valid is
-left, it's `cat`.
+Manifest responses carry `Vary: X-Pet`, so caches keep the cat and dog versions
+apart.
 
 ## Code layout
 

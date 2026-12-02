@@ -1,7 +1,8 @@
 // AkaPaws frontend. Plain ES module, no framework.
 //
-// The pet choice is sent as `?pet=cat|dog` on the manifest URL. The gateway
-// forwards it to the ad service, which stitches a matching ad into the stream.
+// The pet choice is sent as an `X-Pet: cat|dog` request header (via hls.js
+// `xhrSetup`). The gateway forwards it to the ad service, which stitches a
+// matching ad into the stream.
 
 const VIDEOS = [
   {
@@ -96,10 +97,6 @@ function renderCards() {
 
 // ---------- Player ----------
 
-function manifestUrl(v) {
-  return `${v.manifest}?pet=${encodeURIComponent(pet)}`;
-}
-
 function setAdPlaying(isAd) {
   adBadge.hidden = !isAd;
   adBadge.textContent = `${PETS[pet]} ad`;
@@ -115,17 +112,21 @@ function stop() {
 
 function play(v) {
   stop();
-  const src = manifestUrl(v);
+  const src = v.manifest;
 
   if (window.Hls?.isSupported()) {
-    hls = new Hls();
+    hls = new Hls({
+      xhrSetup: (xhr) => xhr.setRequestHeader("X-Pet", pet),
+    });
     hls.on(Hls.Events.FRAG_CHANGED, (_, { frag }) => {
       setAdPlaying(new URL(frag.url, location.href).pathname.startsWith("/ad/"));
     });
     hls.loadSource(src);
+
     hls.attachMedia(video);
   } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-    // Native HLS (Safari). No segment events here, so no ad badge.
+    // Native HLS (older iOS Safari). It can't send custom headers, so the
+    // gateway's default pet is used. No segment events either, so no ad badge.
     video.src = src;
   } else {
     playerTitle.textContent = "This browser can't play HLS video.";

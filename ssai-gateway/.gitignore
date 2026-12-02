@@ -1,2 +1,4 @@
 target/
 .spin/
+.spin-aka/
+demo.vars.json

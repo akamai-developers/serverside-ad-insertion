@@ -26,7 +26,7 @@
 <line x1="114" y1="156" x2="349" y2="156" stroke="#6fd0f5" stroke-width="2" marker-end="url(#a-sky)"/>
 <circle cx="128" cy="143" r="9" fill="#6fd0f5"/>
 <text x="128" y="147" font-size="11" font-weight="700" text-anchor="middle" fill="#061629">1</text>
-<text x="242.5" y="148" font-size="13" text-anchor="middle" fill="#eaf3fa">GET /videos/x.m3u8?pet=cat</text>
+<text x="242.5" y="148" font-size="13" text-anchor="middle" fill="#eaf3fa">GET /videos/x.m3u8 (X-Pet: cat)</text>
 <line x1="359" y1="196" x2="594" y2="196" stroke="#6fd0f5" stroke-width="2" marker-end="url(#a-sky)"/>
 <circle cx="373" cy="183" r="9" fill="#6fd0f5"/>
 <text x="373" y="187" font-size="11" font-weight="700" text-anchor="middle" fill="#061629">2</text>

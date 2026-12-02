@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use axum::extract::{Path, RawQuery, State};
+use axum::extract::{Path, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri, header};
 use axum::response::Response;
 use http_body_util::Limited;
@@ -21,7 +21,6 @@ type AppState = State<Arc<Config>>;
 pub async fn video(
     State(config): AppState,
     Path(file): Path<String>,
-    RawQuery(query): RawQuery,
     headers: HeaderMap,
     uri: Uri,
 ) -> Result<Response, GatewayError> {
@@ -29,8 +28,7 @@ pub async fn video(
         return origin(State(config), Method::GET, uri, headers).await;
     }
     let pet = rules::select_pet(
-        headers.get("pet").and_then(|v| v.to_str().ok()),
-        query.as_deref(),
+        headers.get(rules::PET_HEADER).and_then(|v| v.to_str().ok()),
         config.default_pet,
     );
     manifest_with_ads(&config, path_and_query(&uri), pet).await
@@ -165,11 +163,12 @@ async fn manifest_with_ads(
             original.body
         }
     };
-    Ok(upstream::respond(
-        StatusCode::OK,
-        Some(HLS_CONTENT_TYPE),
-        manifest,
-    ))
+    let mut reply = upstream::respond(StatusCode::OK, Some(HLS_CONTENT_TYPE), manifest);
+    // The ads depend on the `X-Pet` request header, so caches must key on it.
+    reply
+        .headers_mut()
+        .insert(header::VARY, HeaderValue::from_static(rules::PET_HEADER));
+    Ok(reply)
 }
 
 fn is_manifest(file: &str) -> bool {

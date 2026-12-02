@@ -51,7 +51,7 @@ ssai = diagram(
     "Server-side ad insertion: how a manifest and its segments flow through the gateway",
     ["Browser", "Gateway", "Origin", "Ad service"],
     [
-        ("Browser", "Gateway", 156, "GET /videos/x.m3u8?pet=cat", "call"),
+        ("Browser", "Gateway", 156, "GET /videos/x.m3u8 (X-Pet: cat)", "call"),
         ("Gateway", "Origin", 196, "GET manifest", "call"),
         ("Origin", "Gateway", 232, "original manifest", "reply"),
         ("Gateway", "Ad service", 272, "POST manifest, pet: cat", "ad"),

@@ -33,18 +33,13 @@ impl Pet {
     }
 }
 
-/// Picks the pet: the first valid value of the `pet` header, then the `?pet=`
-/// query param. Unknown or missing values fall through to `default_pet`.
-pub fn select_pet(header: Option<&str>, query: Option<&str>, default_pet: Pet) -> Pet {
-    let from_query = query.and_then(|q| {
-        url::form_urlencoded::parse(q.as_bytes())
-            .find(|(k, _)| k == "pet")
-            .map(|(_, v)| v.into_owned())
-    });
-    header
-        .and_then(Pet::from_name)
-        .or_else(|| from_query.as_deref().and_then(Pet::from_name))
-        .unwrap_or(default_pet)
+/// Request header the frontend uses to choose the pet.
+pub const PET_HEADER: &str = "x-pet";
+
+/// Picks the pet from the `X-Pet` header value. Unknown or missing values
+/// fall through to `default_pet`.
+pub fn select_pet(header: Option<&str>, default_pet: Pet) -> Pet {
+    header.and_then(Pet::from_name).unwrap_or(default_pet)
 }
 
 /// Joins a base URL and a path (with optional query) with exactly one `/`.
@@ -108,17 +103,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn select_pet_precedence() {
-        assert_eq!(select_pet(Some("dog"), Some("pet=cat"), Pet::Cat), Pet::Dog);
-        assert_eq!(select_pet(None, Some("a=1&pet=cat"), Pet::Dog), Pet::Cat);
-        assert_eq!(select_pet(Some(""), None, Pet::Dog), Pet::Dog);
-        assert_eq!(select_pet(None, None, Pet::default()), Pet::Cat);
+    fn select_pet_from_header_or_default() {
+        assert_eq!(select_pet(Some("dog"), Pet::Cat), Pet::Dog);
+        assert_eq!(select_pet(Some("cat"), Pet::Dog), Pet::Cat);
+        assert_eq!(select_pet(Some(""), Pet::Dog), Pet::Dog);
+        assert_eq!(select_pet(None, Pet::default()), Pet::Cat);
+        assert_eq!(PET_HEADER, "x-pet");
     }
 
     #[test]
     fn select_pet_normalizes() {
-        assert_eq!(select_pet(Some(" Cat "), None, Pet::Dog), Pet::Cat);
-        assert_eq!(select_pet(Some("DOG"), None, Pet::Cat), Pet::Dog);
+        assert_eq!(select_pet(Some(" Cat "), Pet::Dog), Pet::Cat);
+        assert_eq!(select_pet(Some("DOG"), Pet::Cat), Pet::Dog);
     }
 
     #[test]
@@ -149,9 +145,8 @@ mod tests {
 
     #[test]
     fn select_pet_skips_unknown_values() {
-        assert_eq!(select_pet(None, Some("pet=c%0At"), Pet::Dog), Pet::Dog);
-        assert_eq!(select_pet(Some("c\u{7f}t"), None, Pet::Dog), Pet::Dog);
-        assert_eq!(select_pet(Some("hamster"), Some("pet=dog"), Pet::Cat), Pet::Dog);
+        assert_eq!(select_pet(Some("c\u{7f}t"), Pet::Dog), Pet::Dog);
+        assert_eq!(select_pet(Some("hamster"), Pet::Dog), Pet::Dog);
     }
 
     #[test]

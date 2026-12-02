@@ -20,9 +20,11 @@ the full-size thumbnails. In the demo, everything is served through
 
 - Clicking a card opens the video in a player overlay.
 - The **Cats / Dogs** switch in the top-right sets which ad gets stitched in. It
-  adds `?pet=cat|dog` to the manifest URL, the gateway passes that on to the ad
-  service, and the choice is remembered in `localStorage`. Flipping it while a
-  video is open reloads the video with the other ad.
+  sends an `X-Pet: cat|dog` header with the HLS requests (hls.js `xhrSetup`), the
+  gateway passes that on to the ad service, and the choice is remembered in
+  `localStorage`. Flipping it while a video is open reloads the video with the
+  other ad. Older iOS Safari, which plays HLS natively, can't send the header and
+  gets the gateway's `default_pet`.
 - While an ad segment plays (any segment under `/ad/`), an orange badge shows over
   the player. Safari's native HLS player has no segment events, so the badge is
   only shown when hls.js is used.

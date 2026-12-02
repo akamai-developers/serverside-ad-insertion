@@ -37,11 +37,12 @@ video still plays, just without ads.
 ### Choosing the ad
 
 The ad service has `cat` and `dog` ads. In the AkaPaws frontend, use the
-**Cats / Dogs** switch in the top-right corner. It adds `?pet=cat` / `?pet=dog`
-to the manifest URL. An orange badge shows over the player while the ad plays.
+**Cats / Dogs** switch in the top-right corner. It sends an `X-Pet: cat` /
+`X-Pet: dog` header with the manifest request. An orange badge shows over the
+player while the ad plays.
 
-Outside the browser, you can also send a `pet` header or set the gateway's
-`default_pet` variable. Without any of these, or with an unknown value, it's cat.
+Outside the browser, send the `X-Pet` header yourself or set the gateway's
+`default_pet` variable. Without either, or with an unknown value, it's cat.
 
 ### Image resizing
 
@@ -93,7 +94,7 @@ stops the others and exits with an error.
 Quick checks:
 
 ```bash
-curl -s -H 'pet: cat' http://127.0.0.1:3000/videos/video-one.m3u8   # contains /ad/cat-... segments
+curl -s -H 'X-Pet: cat' http://127.0.0.1:3000/videos/video-one.m3u8   # contains /ad/cat-... segments
 curl -s http://127.0.0.1:3000/thumbnails/thumbnail-one.jpg -o t.jpg  # 480x380 JPEG
 ```
 
