@@ -1,0 +1,19 @@
+#:schema https://schemas.spinframework.dev/spin/manifest-v2/latest.json
+
+spin_manifest_version = 2
+
+[application]
+name = "ssai-image-resizer"
+version = "0.2.0"
+description = "Resizes images to JPEG thumbnails"
+
+[[trigger.http]]
+route = "/..."
+component = "image-resizer"
+
+[component.image-resizer]
+source = "target/wasm32-wasip2/release/ssai_image_resizer.wasm"
+allowed_outbound_hosts = []
+[component.image-resizer.build]
+command = "cargo build --target wasm32-wasip2 --release"
+watch = ["src/**/*.rs", "Cargo.toml"]

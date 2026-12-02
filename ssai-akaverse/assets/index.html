@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AkaPaws</title>
+    <meta name="description" content="Videos with ads stitched in server-side, at the edge." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/hls.min.js" defer></script>
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="/" aria-label="AkaPaws home">
+        <svg class="wordmark-paw" viewBox="0 0 32 32" aria-hidden="true"><use href="#paw" /></svg>
+        <span>Aka<span class="wordmark-paws">Paws</span></span>
+      </a>
+
+      <div class="pet-switch">
+        <span class="pet-switch-label" id="pet-label">Ads with</span>
+        <button class="pet-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="pet-label" data-pet="cat">
+          <span class="pet-option" data-value="cat">Cats</span>
+          <span class="pet-option" data-value="dog">Dogs</span>
+          <span class="pet-knob" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><use href="#paw" /></svg>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <ul class="video-grid" aria-label="Videos"></ul>
+    </main>
+
+    <footer class="footbar">
+      <p class="footbar-note">
+        Pick a pet, then play a video. A short ad starts right after the opening
+        scene. It's stitched into the stream on the server, so the player can't
+        tell it apart from the video.
+      </p>
+    </footer>
+
+    <dialog class="player" aria-labelledby="player-title">
+      <div class="player-frame">
+        <video class="player-video" controls playsinline></video>
+        <span class="ad-badge" role="status" hidden></span>
+      </div>
+      <div class="player-meta">
+        <h2 class="player-title" id="player-title"></h2>
+        <button class="player-close" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <template id="video-card">
+      <li class="card">
+        <button class="card-hit" type="button">
+          <span class="card-thumb">
+            <img alt="" loading="lazy" width="480" height="380" />
+            <span class="card-duration"></span>
+            <span class="card-play" aria-hidden="true"></span>
+          </span>
+          <span class="card-title"></span>
+        </button>
+        <p class="card-desc"></p>
+      </li>
+    </template>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="paw" viewBox="0 0 32 32">
+        <ellipse cx="9" cy="11" rx="3.2" ry="4.2" />
+        <ellipse cx="16" cy="7.5" rx="3.2" ry="4.4" />
+        <ellipse cx="23" cy="11" rx="3.2" ry="4.2" />
+        <ellipse cx="27" cy="18" rx="2.6" ry="3.4" />
+        <ellipse cx="5" cy="18" rx="2.6" ry="3.4" />
+        <path d="M16 15c-4.8 0-9 5.6-9 9.4 0 2.6 2 3.6 4.4 3.6 1.9 0 3-.9 4.6-.9s2.7.9 4.6.9c2.4 0 4.4-1 4.4-3.6 0-3.8-4.2-9.4-9-9.4z" />
+      </symbol>
+    </svg>
+  </body>
+</html>

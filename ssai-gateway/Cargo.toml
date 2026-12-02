@@ -1,0 +1,21 @@
+[package]
+name = "ssai-gateway"
+authors = ["Thorsten Hans <thans@akamai.com>"]
+description = ""
+version = "0.1.0"
+rust-version = "1.93"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+spin-sdk = "8.0.0"
+url = "2.5"
+bytes = "1"
+http-body-util = "0.1"
+axum = { version = "0.8", default-features = false }
+tower-service = "0.3"
+
+[workspace]

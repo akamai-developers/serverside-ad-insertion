@@ -1,0 +1,38 @@
+#:schema https://schemas.spinframework.dev/spin/manifest-v2/latest.json
+
+spin_manifest_version = 2
+
+[application]
+name = "ssai-gateway"
+version = "0.1.0"
+description = "Front door for the SSAI demo: inserts ads into HLS manifests and resizes thumbnails"
+
+[variables]
+origin_url = { default = "http://127.0.0.1:3001" }
+ad_service_url = { default = "http://127.0.0.1:3002" }
+resizer_url = { default = "http://127.0.0.1:3003" }
+thumbnail_width = { default = "480" }
+thumbnail_height = { default = "380" }
+default_pet = { default = "cat" }
+insert_ad_position = { default = "1" }
+
+[[trigger.http]]
+route = "/..."
+component = "ssai-gateway"
+
+[component.ssai-gateway]
+source = "target/wasm32-wasip2/release/ssai_gateway.wasm"
+allowed_outbound_hosts = ["{{ origin_url }}", "{{ ad_service_url }}", "{{ resizer_url }}"]
+
+[component.ssai-gateway.variables]
+origin_url = "{{ origin_url }}"
+ad_service_url = "{{ ad_service_url }}"
+resizer_url = "{{ resizer_url }}"
+thumbnail_width = "{{ thumbnail_width }}"
+thumbnail_height = "{{ thumbnail_height }}"
+default_pet = "{{ default_pet }}"
+insert_ad_position = "{{ insert_ad_position }}"
+
+[component.ssai-gateway.build]
+command = "cargo build --target wasm32-wasip2 --release"
+watch = ["src/**/*.rs", "Cargo.toml"]

@@ -1,0 +1,17 @@
+[package]
+name = "ssai"
+description = "Server-side ad insertion for HLS manifests"
+version = "0.2.0"
+rust-version = "1.94"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+hls_m3u8 = "0.7"
+rand = "0.10"
+spin-sdk = "8.0.0"
+
+[workspace]

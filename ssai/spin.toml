@@ -1,0 +1,28 @@
+#:schema https://schemas.spinframework.dev/spin/manifest-v2/latest.json
+
+spin_manifest_version = 2
+
+[application]
+name = "ssai"
+version = "0.2.0"
+description = "Server-side ad insertion: rewrites HLS manifests and serves ad segments"
+
+[[trigger.http]]
+route = "/..."
+component = "ssai"
+
+[component.ssai]
+source = "target/wasm32-wasip2/release/ssai.wasm"
+allowed_outbound_hosts = []
+files = [{ source = "ad-videos/", destination = "/" }]
+[component.ssai.build]
+command = "cargo build --target wasm32-wasip2 --release"
+watch = ["src/**/*.rs", "Cargo.toml"]
+
+[[trigger.http]]
+route = "/ad/..."
+component = "ad-vids"
+
+[component.ad-vids]
+source = { url = "https://github.com/spinframework/spin-fileserver/releases/download/v0.3.0/spin_static_fs.wasm", digest = "sha256:ef88708817e107bf49985c7cefe4dd1f199bf26f6727819183d5c996baa3d148" }
+files = [{ source = "ad-videos", destination = "/" }]

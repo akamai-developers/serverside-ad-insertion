@@ -1,0 +1,18 @@
+[package]
+name = "ssai-image-resizer"
+description = "Resizes images to JPEG thumbnails"
+version = "0.2.0"
+rust-version = "1.94"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+bytes = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+spin-sdk = "8.0.0"
+url = "2.5"
+
+[workspace]
