@@ -1,7 +1,8 @@
 //! SSAI ad service: inserts ad segments into a POSTed HLS media playlist.
 //!
-//! The `pet` request header (`cat`/`dog`) picks the ad category; anything else
-//! picks at random. Ad segments are served by the `/ad/...` file server route.
+//! The `X-PET` request header (`cat`/`dog`) picks the ad category; anything else
+//! picks at random. `X-POS` sets after which video segment the ad goes (default
+//! `1`). Ad segments are served by the `/ad/...` file server route.
 
 mod insert;
 
@@ -20,16 +21,16 @@ async fn handle_ssai(req: Request) -> anyhow::Result<impl IntoResponse> {
 
     let pet = req
         .headers()
-        .get("pet")
+        .get("X-PET")
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
-    let position = req
+    // Missing or invalid `X-POS` values fall back to inserting after segment 1.
+    let position: usize = req
         .headers()
-        .get("pos")
+        .get("X-POS")
         .and_then(|v| v.to_str().ok())
-        .map(str::to_owned)
-        .unwrap_or(String::from("1"));
-    let position: usize = position.parse().unwrap();
+        .and_then(|v| v.trim().parse().ok())
+        .unwrap_or(1);
 
     let body = req.into_body().bytes().await?;
     let video_manifest = String::from_utf8(body.to_vec())?;

@@ -24,7 +24,7 @@ impl Pet {
         Pet::from_name(name).unwrap_or_default()
     }
 
-    /// The value the ad service expects in its `pet` header.
+    /// The value the ad service expects in its `X-PET` header.
     pub fn as_str(self) -> &'static str {
         match self {
             Pet::Cat => "cat",

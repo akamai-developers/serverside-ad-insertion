@@ -54,7 +54,7 @@ ssai = diagram(
         ("Browser", "Gateway", 156, "GET /videos/x.m3u8 (X-Pet: cat)", "call"),
         ("Gateway", "Origin", 196, "GET manifest", "call"),
         ("Origin", "Gateway", 232, "original manifest", "reply"),
-        ("Gateway", "Ad service", 272, "POST manifest, pet: cat", "ad"),
+        ("Gateway", "Ad service", 272, "POST manifest, X-PET: cat", "ad"),
         ("Ad service", "Gateway", 308, "manifest with ads", "reply"),
         ("Gateway", "Browser", 344, "manifest with ads", "reply"),
         ("Browser", "Gateway", 426, "GET /videos/*.ts", "call", 7),
